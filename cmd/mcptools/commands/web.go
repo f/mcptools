@@ -3,6 +3,7 @@ package commands
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -1284,9 +1285,7 @@ func handleCall(cache *MCPClientCache) http.HandlerFunc {
 			resp = ConvertJSONToMap(resourceResponse)
 		case EntityTypePrompt:
 			var promptResponse *mcp.GetPromptResult
-			request := mcp.GetPromptRequest{}
-			request.Params.Name = requestData.Name
-			promptResponse, callErr = cache.client.GetPrompt(context.Background(), request)
+			promptResponse, callErr = getPrompt(r.Context(), cache.client, requestData.Name, requestData.Params)
 			resp = ConvertJSONToMap(promptResponse)
 		default:
 			w.WriteHeader(http.StatusBadRequest)
@@ -1299,7 +1298,11 @@ func handleCall(cache *MCPClientCache) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		if callErr != nil {
-			w.WriteHeader(http.StatusInternalServerError)
+			status := http.StatusInternalServerError
+			if errors.Is(callErr, errPromptArgumentType) {
+				status = http.StatusBadRequest
+			}
+			w.WriteHeader(status)
 			//nolint:errcheck,gosec // No need to handle error from Encode in this context
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"error": callErr.Error(),

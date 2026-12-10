@@ -258,9 +258,7 @@ func callCommand(thisCmd *cobra.Command, mcpClient *client.Client, commandArgs [
 		}
 	case EntityTypePrompt:
 		var promptResponse *mcp.GetPromptResult
-		request := mcp.GetPromptRequest{}
-		request.Params.Name = entityName
-		promptResponse, execErr = mcpClient.GetPrompt(context.Background(), request)
+		promptResponse, execErr = getPrompt(context.Background(), mcpClient, entityName, params)
 		if execErr == nil && promptResponse != nil {
 			resp = ConvertJSONToMap(promptResponse)
 		} else {

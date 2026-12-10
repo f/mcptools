@@ -3,12 +3,16 @@ package commands
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 
+	"github.com/mark3labs/mcp-go/client"
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/spf13/cobra"
 )
+
+var errPromptArgumentType = errors.New("prompt argument must be a string")
 
 // GetPromptCmd creates the get-prompt command.
 func GetPromptCmd() *cobra.Command {
@@ -83,9 +87,7 @@ func GetPromptCmd() *cobra.Command {
 				os.Exit(1)
 			}
 
-			request := mcp.GetPromptRequest{}
-			request.Params.Name = promptName
-			resp, execErr := mcpClient.GetPrompt(context.Background(), request)
+			resp, execErr := getPrompt(context.Background(), mcpClient, promptName, params)
 
 			var responseMap map[string]any
 			if execErr == nil && resp != nil {
@@ -100,4 +102,19 @@ func GetPromptCmd() *cobra.Command {
 			}
 		},
 	}
+}
+
+func getPrompt(ctx context.Context, mcpClient *client.Client, name string, params map[string]any) (*mcp.GetPromptResult, error) {
+	arguments := make(map[string]string, len(params))
+	for key, value := range params {
+		text, ok := value.(string)
+		if !ok {
+			return nil, fmt.Errorf("%w: %q", errPromptArgumentType, key)
+		}
+		arguments[key] = text
+	}
+
+	return mcpClient.GetPrompt(ctx, mcp.GetPromptRequest{
+		Params: mcp.GetPromptParams{Name: name, Arguments: arguments},
+	})
 }
