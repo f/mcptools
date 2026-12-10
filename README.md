@@ -277,6 +277,12 @@ mcp read-resource test://static/resource/1 npx -y @modelcontextprotocol/server-e
 mcp get-prompt simple_prompt npx -y @modelcontextprotocol/server-everything -f json | jq ".messages[0].content.text"
 ```
 
+Pass prompt arguments as a JSON object with string values:
+
+```bash
+mcp get-prompt resource_prompt --params '{"resourceId":"42"}' ./my-prompt-server
+```
+
 #### Viewing Server Logs
 
 When using client commands that make calls to the server, you can add the `--server-logs` flag to see the server logs related to your request:

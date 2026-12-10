@@ -195,6 +195,14 @@ func TestShellCallCommand(t *testing.T) {
 			},
 		},
 		{
+			name:           "call prompt with string arguments",
+			input:          "call prompt:resource_prompt --params '{\"resourceId\":\"042\"}'\n/q\n",
+			expectedParams: map[string]any{"name": "resource_prompt", "arguments": map[string]any{"resourceId": "042"}},
+			mockResponses: map[string]map[string]any{
+				"prompts/get": {"messages": []any{}},
+			},
+		},
+		{
 			name:            "call tool without params",
 			input:           "call test-tool\n/q\n",
 			expectedOutputs: []string{"Tool executed successfully"},
