@@ -259,6 +259,10 @@ mcp prompts npx -y @modelcontextprotocol/server-filesystem ~
 mcp call read_file --params '{"path":"/path/to/file"}' npx -y @modelcontextprotocol/server-filesystem ~
 ```
 
+If the server returns an empty `content` array and a `structuredContent`
+payload, table mode prints the payload as indented JSON. Use `-f json` or
+`-f pretty` to keep the full result, including both fields.
+
 #### Call a Resource
 
 ```bash

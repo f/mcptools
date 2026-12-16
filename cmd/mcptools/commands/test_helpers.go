@@ -26,7 +26,7 @@ func (m *MockTransport) Start(_ context.Context) error {
 // SendRequest overrides the default implementation of the transport.SendRequest method.
 func (m *MockTransport) SendRequest(_ context.Context, request transport.JSONRPCRequest) (*transport.JSONRPCResponse, error) {
 	if request.Method == "initialize" {
-		return &transport.JSONRPCResponse{Result: json.RawMessage(`{}`)}, nil
+		return &transport.JSONRPCResponse{Result: json.RawMessage(`{"protocolVersion":"2025-06-18"}`)}, nil
 	}
 	response, err := m.ExecuteFunc(request.Method, request.Params)
 	if err != nil {

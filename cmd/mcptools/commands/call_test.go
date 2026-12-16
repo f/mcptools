@@ -2,8 +2,12 @@ package commands
 
 import (
 	"bytes"
+	"encoding/json"
 	"strings"
 	"testing"
+
+	"github.com/f/mcptools/pkg/jsonutils"
+	"github.com/mark3labs/mcp-go/mcp"
 )
 
 func TestCallCmdRun_Help(t *testing.T) {
@@ -98,4 +102,35 @@ func TestCallCmdRun_Resource(t *testing.T) {
 	output := buf.String()
 	expectedOutput := `{"contents":[{"mimeType":"text/plain","text":"bar","uri":"test://foo"}]}`
 	assertContains(t, output, expectedOutput)
+}
+
+func TestStructuredToolResult(t *testing.T) {
+	raw := json.RawMessage(`{"content":[],"structuredContent":{"count":2}}`)
+	result, err := mcp.ParseCallToolResult(&raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response := ConvertJSONToMap(result)
+	for _, format := range []string{"json", formatPretty, formatTable} {
+		t.Run(format, func(t *testing.T) {
+			output, err := jsonutils.Format(response, format)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got map[string]any
+			if err := json.Unmarshal([]byte(output), &got); err != nil {
+				t.Fatalf("invalid output %q: %v", output, err)
+			}
+			if format != formatTable {
+				payload, ok := got["structuredContent"].(map[string]any)
+				if !ok {
+					t.Fatalf("missing structuredContent in %s", output)
+				}
+				got = payload
+			}
+			if got["count"] != float64(2) {
+				t.Fatalf("wrong payload: %s", output)
+			}
+		})
+	}
 }
