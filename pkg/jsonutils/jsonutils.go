@@ -131,6 +131,9 @@ func formatTable(data any) (string, error) {
 	}
 
 	if content, ok4 := mapVal["content"]; ok4 {
+		if blocks, ok := content.([]any); ok && len(blocks) == 0 && mapVal["structuredContent"] != nil {
+			return formatJSON(mapVal["structuredContent"], true)
+		}
 		return formatContent(content)
 	}
 

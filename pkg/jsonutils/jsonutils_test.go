@@ -504,3 +504,14 @@ func TestNormalizeParameterType(t *testing.T) {
 		})
 	}
 }
+
+func TestTablePreservesContentBlocks(t *testing.T) {
+	result := map[string]any{
+		"content":           []any{map[string]any{"type": "text", "text": "summary"}},
+		"structuredContent": map[string]any{"count": 2},
+	}
+	got, err := Format(result, "table")
+	if err != nil || !strings.Contains(got, "summary") || strings.Contains(got, "count") {
+		t.Fatalf("expected just the text block, got %q (%v)", got, err)
+	}
+}
