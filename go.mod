@@ -1,6 +1,6 @@
 module github.com/f/mcptools
 
-go 1.24.1
+go 1.25.0
 
 require (
 	github.com/mark3labs/mcp-go v0.34.0
@@ -9,7 +9,7 @@ require (
 	github.com/spf13/viper v1.20.1
 	github.com/stretchr/testify v1.10.0
 	golang.org/x/term v0.30.0
-	golang.org/x/text v0.23.0
+	golang.org/x/text v0.39.0
 )
 
 require (
